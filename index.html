@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Showroom - Backbone.js</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.13.6/underscore-min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/backbone.js/1.4.1/backbone-min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a202c;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .main-content {
+            margin-top: 25px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .section h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.2s;
+            background: #ffffff;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #3182ce;
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            background: #2a2a2a;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #444444;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-delete {
+            background: #2a2a2a;
+            padding: 8px 16px;
+            font-size: 13px;
+            margin: 5px 5px 0 0;
+        }
+
+        .btn-delete:hover {
+            background: #444444;
+        }
+
+        .btn-edit {
+            background: #2a2a2a;
+            padding: 8px 16px;
+            font-size: 13px;
+            margin: 5px 5px 0 0;
+        }
+
+        .btn-edit:hover {
+            background: #444444;
+        }
+
+        #products-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #edf2f7;
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-name {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .product-price {
+            font-size: 1.5em;
+            color: #3182ce;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .clients-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .client-card {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3182ce;
+            transition: transform 0.2s;
+        }
+
+        .client-card:hover {
+            transform: translateX(4px);
+        }
+
+        .client-name {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .client-detail {
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .client-detail strong {
+            color: #3182ce;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            #products-list {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+
+        .form-title {
+            color: #2d3748;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        #cancel-edit {
+            background: #718096;
+            margin-left: 10px;
+        }
+
+        #cancel-edit:hover {
+            background: #4a5568;
+        }
+        .navbar{
+    display: flex;
+    align-items: center; 
+    justify-content: flex-start; 
+    background-color: #2a2a2a;
+    height: 70px;
+
+}
+.title{
+    margin: 0;
+    color: white;
+    font-size: 25px;
+    margin-left: 25px;
+}
+    </style>
+
+</head>
+<body>
+    <nav class="navbar">
+        <h1 class="title">Car RoomShow</h1>
+    </nav>
+    <div class="container">
+        
+        <div class="main-content">
+            <div class="section">
+                <h2>Product Management</h2>
+                <div class="form-title" id="form-title">Add New Car</div>
+                <form id="product-form">
+                    <div class="form-group">
+                        <label>Car Name:</label>
+                        <input type="text" id="product-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Price ($):</label>
+                        <input type="number" id="product-price" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Car Image (Local File):</label>
+                        <input type="file" id="product-file-upload" accept="image/*">
+                        <input type="hidden" id="product-image" value="" required> 
+                        </div>
+                    <button type="submit" id="submit-btn">Add Product</button>
+                    <button type="button" id="cancel-edit" style="display:none;">Cancel</button>
+                </form>
+            </div>
+
+            <div class="section">
+                <h2>Client Management</h2>
+                <form id="client-form">
+                    <div class="form-group">
+                        <label>Client Name:</label>
+                        <input type="text" id="client-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Card Details:</label>
+                        <input type="text" id="client-card" placeholder="**** **** **** 1234" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Address:</label>
+                        <textarea id="client-address" required></textarea>
+                    </div>
+                    <button type="submit">Add Client</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Available Cars</h2>
+            <div id="products-list"></div>
+        </div>
+
+        <div class="clients-section">
+            <h2>Client Directory</h2>
+            <div id="clients-list"></div>
+        </div>
+    </div>
+
+    <script type="text/template" id="product-template">
+        <div class="product-card">
+            <img src="<%= image %>" alt="<%= name %>" class="product-image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22200%22%3E%3Crect fill=%22%23667eea%22 width=%22300%22 height=%22200%22/%3E%3Ctext fill=%22white%22 font-size=%2224%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22%3ECar Image%3C/text%3E%3C/svg%3E'">
+            <div class="product-info">
+                <div class="product-name"><%= name %></div>
+                <div class="product-price">$<%= price.toLocaleString() %></div>
+                <button class="btn-edit">Edit</button>
+                <button class="btn-delete">Delete</button>
+            </div>
+        </div>
+    </script>
+
+    <script type="text/template" id="client-template">
+        <div class="client-card">
+            <div class="client-name"><%= name %></div>
+            <div class="client-detail"><strong>Card:</strong> <%= card %></div>
+            <div class="client-detail"><strong>Address:</strong> <%= address %></div>
+        </div>
+    </script>
+
+    <script>
+        // Product Model
+        var Product = Backbone.Model.extend({
+            defaults: {
+                name: '',
+                price: 0,
+                image: ''
+            }
+        });
+
+        // Product Collection
+        var ProductCollection = Backbone.Collection.extend({
+            model: Product
+        });
+
+        // Client Model
+        var Client = Backbone.Model.extend({
+            defaults: {
+                name: '',
+                card: '',
+                address: ''
+            }
+        });
+
+        // Client Collection
+        var ClientCollection = Backbone.Collection.extend({
+            model: Client
+        });
+
+        // Product View
+        var ProductView = Backbone.View.extend({
+            tagName: 'div',
+            template: _.template($('#product-template').html()),
+            
+            events: {
+                'click .btn-delete': 'deleteProduct',
+                'click .btn-edit': 'editProduct'
+            },
+            
+            render: function() {
+                this.$el.html(this.template(this.model.toJSON()));
+                return this;
+            },
+            
+            deleteProduct: function() {
+                if(confirm('Are you sure you want to delete this car?')) {
+                    this.model.collection.remove(this.model);
+                    this.remove();
+                }
+            },
+            
+            editProduct: function() {
+                $('#product-name').val(this.model.get('name'));
+                $('#product-price').val(this.model.get('price'));
+                $('#product-image').val(this.model.get('image'));
+                $('#form-title').text('Edit Car');
+                $('#submit-btn').text('Update Product');
+                $('#cancel-edit').show();
+                
+                $('#product-form').data('editId', this.model.cid);
+                
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+
+        // Client View
+        var ClientView = Backbone.View.extend({
+            tagName: 'div',
+            template: _.template($('#client-template').html()),
+            
+            render: function() {
+                this.$el.html(this.template(this.model.toJSON()));
+                return this;
+            }
+        });
+
+        // Products List View
+        var ProductsListView = Backbone.View.extend({
+            el: '#products-list',
+            
+            initialize: function() {
+                this.collection.on('add', this.renderProduct, this);
+                this.collection.on('reset', this.render, this);
+            },
+            
+            render: function() {
+                this.$el.empty();
+                this.collection.each(function(product) {
+                    this.renderProduct(product);
+                }, this);
+                return this;
+            },
+            
+            renderProduct: function(product) {
+                var productView = new ProductView({ model: product });
+                this.$el.append(productView.render().el);
+            }
+        });
+
+        // Clients List View
+        var ClientsListView = Backbone.View.extend({
+            el: '#clients-list',
+            
+            initialize: function() {
+                this.collection.on('add', this.renderClient, this);
+                this.collection.on('reset', this.render, this);
+            },
+            
+            render: function() {
+                this.$el.empty();
+                if(this.collection.length === 0) {
+                    this.$el.html('<p style="color: #999; text-align: center; padding: 20px;">No clients yet. Add your first client above!</p>');
+                } else {
+                    this.collection.each(function(client) {
+                        this.renderClient(client);
+                    }, this);
+                }
+                return this;
+            },
+            
+            renderClient: function(client) {
+                var clientView = new ClientView({ model: client });
+                this.$el.append(clientView.render().el);
+            }
+        });
+
+        // Initialize Collections
+        var products = new ProductCollection();
+        var clients = new ClientCollection();
+
+        // Initialize Views
+        var productsListView = new ProductsListView({ collection: products });
+        var clientsListView = new ClientsListView({ collection: clients });
+
+        // Add sample data
+        products.add([
+            { name: 'Lancer', price: 80000, image: 'img/original.jpg' },
+            { name: 'Cooler Lancer', price: 103500, image: 'img/car ver.jpg' },
+            { name: 'Subaru Impreza WRX STi', price: 111100, image: 'img/20220311140253_1.jpg' }
+        ]);
+
+        clients.add([
+            { name: 'Smith John', card: '**** **** **** 1234', address: '123 Main St, New York, NY 10001' },
+            { name: 'Carlotta Montelli', card: '**** **** **** 5678', address: 'Ragunna, Rinascita' }
+        ]);
+
+        // Product Form Handler
+        $('#product-form').on('submit', function(e) {
+            e.preventDefault();
+            
+            var editId = $(this).data('editId');
+            var name = $('#product-name').val();
+            var price = parseFloat($('#product-price').val());
+            var image = $('#product-image').val();
+            
+            if(editId) {
+                var product = products.get(editId);
+                product.set({
+                    name: name,
+                    price: price,
+                    image: image
+                });
+                productsListView.render();
+                
+                $('#form-title').text('Add New Car');
+                $('#submit-btn').text('Add Product');
+                $('#cancel-edit').hide();
+                $(this).removeData('editId');
+            } else {
+                products.add({
+                    name: name,
+                    price: price,
+                    image: image
+                });
+            }
+            
+            this.reset();
+        });
+
+        // Cancel Edit Handler
+        $('#cancel-edit').on('click', function() {
+            $('#product-form')[0].reset();
+            $('#product-form').removeData('editId');
+            $('#form-title').text('Add New Car');
+            $('#submit-btn').text('Add Product');
+            $(this).hide();
+        });
+
+        // Client Form Handler
+        $('#client-form').on('submit', function(e) {
+            e.preventDefault();
+            
+            clients.add({
+                name: $('#client-name').val(),
+                card: $('#client-card').val(),
+                address: $('#client-address').val()
+            });
+            
+            this.reset();
+        });
+        // Convert uploaded file to Base64 and store inside hidden input
+$('#product-file-upload').on('change', function(event) {
+    let file = event.target.files[0];
+    if (!file) return;
+
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        $('#product-image').val(e.target.result); // set Base64 string
+    };
+    reader.readAsDataURL(file); // convert to Base64
+});
+
+    </script>
+</body>
+</html>
